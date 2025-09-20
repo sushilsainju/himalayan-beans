@@ -1,0 +1,18 @@
+// packages/shared/types.ts
+export interface Product {
+  id: string;
+  name: string;
+  altitude: number;
+  scaScore: number;
+  processing: string;
+  price: number;
+  description: string;
+  imageUrl: string;
+}
+
+export interface CartItem {
+  productId: string;
+  quantity: number;
+}
+
+export * from "./src/coffee";

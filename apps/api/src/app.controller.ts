@@ -7,7 +7,7 @@ export class AppController {
   getHello() {
     return {
       status: 'success',
-      message: 'API is running 🚀',
+      message: 'API dsdssdis running 🚀',
     };
   }
 }
