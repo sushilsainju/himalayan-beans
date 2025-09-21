@@ -1,9 +1,12 @@
+"use client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight, Mountain, Coffee, Award, Leaf } from "lucide-react";
 import heroImage from "@/assets/nepal-highlands-hero.jpg";
 import Link from "next/link";
+import { useGetProductsQuery } from "@/store/api";
+import { FeaturedCoffee } from "@/components/ui/featuredCoffees";
 
 const HomePage = () => {
   const features = [
@@ -30,30 +33,22 @@ const HomePage = () => {
     },
   ];
 
-  const products = [
-    {
-      id: 1,
-      name: "Highland Reserve",
-      description:
-        "Our flagship single-origin with notes of chocolate and citrus",
-      price: "$24.99",
-      image: "/api/placeholder/300/200",
-    },
-    {
-      id: 2,
-      name: "Mountain Mist",
-      description: "Light roast showcasing floral and tea-like characteristics",
-      price: "$22.99",
-      image: "/api/placeholder/300/200",
-    },
-    {
-      id: 3,
-      name: "Everest Blend",
-      description: "Medium roast blend perfect for espresso and drip brewing",
-      price: "$26.99",
-      image: "/api/placeholder/300/200",
-    },
-  ];
+  const { data: products, isError, isLoading } = useGetProductsQuery();
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        Loading...
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="flex items-center justify-center min-h-screen text-red-600">
+        Failed to load products.
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen">
@@ -100,7 +95,6 @@ const HomePage = () => {
           </div>
         </div>
       </section>
-
       {/* Features Section */}
       <section className="py-20 bg-cream">
         <div className="container mx-auto px-4">
@@ -134,62 +128,8 @@ const HomePage = () => {
           </div>
         </div>
       </section>
-
       {/* Featured Products */}
-      <section className="py-20">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-coffee-dark mb-4">
-              Featured Coffees
-            </h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Explore our carefully curated selection of single-origin and
-              blended coffees
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {products.map((product) => (
-              <Card
-                key={product.id}
-                className="overflow-hidden hover:shadow-medium transition-shadow"
-              >
-                <div className="aspect-video bg-muted"></div>
-                <CardContent className="p-6">
-                  <h3 className="text-xl font-semibold text-coffee-dark mb-2">
-                    {product.name}
-                  </h3>
-                  <p className="text-muted-foreground mb-4">
-                    {product.description}
-                  </p>
-                  <div className="flex items-center justify-between">
-                    <span className="text-2xl font-bold text-highland-gold">
-                      {product.price}
-                    </span>
-                    <Button className="bg-coffee-dark text-white hover:bg-coffee-dark/90">
-                      Add to Cart
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-
-          <div className="text-center mt-12">
-            <Link href="/products">
-              <Button
-                variant="outline"
-                size="lg"
-                className="border-coffee-dark text-coffee-dark hover:bg-coffee-dark hover:text-white"
-              >
-                View All Coffee
-                {/* <ArrowRight className="ml-2 h-5 w-5" /> */}
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </section>
-
+      <FeaturedCoffee />
       {/* CTA Section */}
       <section className="py-20 bg-gradient-to-r from-coffee-dark to-mountain-green">
         <div className="container mx-auto px-4 text-center">

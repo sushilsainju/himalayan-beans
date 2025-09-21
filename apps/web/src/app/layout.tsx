@@ -1,3 +1,4 @@
+"use client";
 import { store } from "@/store";
 import { Provider } from "react-redux";
 import "./globals.css";
@@ -12,13 +13,15 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <CartProvider>
-          <div className="flex flex-col min-h-screen">
-            <Header />
-            <main className="flex-1">{children}</main>
-            {/* <Footer /> */}
-          </div>
-        </CartProvider>
+        <Provider store={store}>
+          <CartProvider>
+            <div className="flex flex-col min-h-screen">
+              <Header />
+              <main className="flex-1">{children}</main>
+              {/* <Footer /> */}
+            </div>
+          </CartProvider>
+        </Provider>
       </body>
     </html>
   );

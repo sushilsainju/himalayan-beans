@@ -4,15 +4,7 @@ import type React from "react";
 
 import { createContext, useContext, useState, useEffect } from "react";
 
-type Product = {
-  id: number;
-  name: string;
-  price: number;
-  image: string;
-  category: string;
-  isNew: boolean;
-  quantity?: number;
-};
+import { Product } from "@himalayan-brew/types";
 
 type CartContextType = {
   cartItems: Product[];
@@ -66,7 +58,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const removeFromCart = (productId: number) => {
     setCartItems((prevItems) =>
-      prevItems.filter((item) => item.id !== productId)
+      prevItems.filter((item) => String(item.id) !== String(productId))
     );
 
     // If cart is empty after removal, clear localStorage
@@ -80,7 +72,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
     setCartItems((prevItems) =>
       prevItems.map((item) =>
-        item.id === productId ? { ...item, quantity } : item
+        Number(item.id) === productId ? { ...item, quantity } : item
       )
     );
   };
