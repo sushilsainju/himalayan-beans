@@ -8,6 +8,8 @@ export interface Product {
   price: number;
   description: string;
   imageUrl: string;
+  inStock: boolean;
+  quantity?: number;
 }
 
 export interface CartItem {
