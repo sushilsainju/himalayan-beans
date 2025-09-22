@@ -57,7 +57,7 @@ export class ShopifyService {
           raw.images.edges[0]?.node?.url ||
           ''
         : '';
-
+    const images = raw?.images?.edges?.map((edge) => edge.node) ?? [];
     const title = raw?.title ?? raw?.name ?? '';
     const description = raw?.description ?? raw?.body_html ?? '';
     const category = raw?.productType ?? raw?.type ?? 'Coffee';
@@ -71,6 +71,7 @@ export class ShopifyService {
       description,
       price,
       imageUrl,
+      images,
       category,
       roastLevel: raw?.roastLevel ?? undefined,
       origin: raw?.origin ?? raw?.vendor ?? undefined,
@@ -88,7 +89,6 @@ export class ShopifyService {
     variables = {},
   ): Promise<GraphQLResponse<T>> {
     const url = `https://${this.storeDomain}/admin/api/${this.apiVersion}/graphql.json`;
-
     const response$ = this.httpService.post<GraphQLResponse<T>>(
       url,
       { query, variables },
@@ -120,5 +120,20 @@ export class ShopifyService {
       console.error('Error fetching Shopify Admin API:', error);
       return [];
     }
+  }
+
+  async getProductById(query: string, variables = {}): Promise<Product | null> {
+    const response = await this.fetchStorefront<{
+      productByHandle: ShopifyProductRaw | null;
+    }>(query, variables);
+    const rawData = response?.data?.productByHandle ?? null;
+
+    if (!rawData) {
+      // No product found for the given handle / id
+      return null;
+    }
+
+    // Map the raw Shopify product into our app Product shape
+    return this.mapToProduct(rawData);
   }
 }

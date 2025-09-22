@@ -1,6 +1,9 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Param } from '@nestjs/common';
 import { ShopifyService } from './shopify.service';
-import { getProductsQuery } from 'src/lib/shopify/queries/getProducts';
+import {
+  getProductByHandleQuery,
+  getProductsQuery,
+} from 'src/lib/shopify/queries/getProducts';
 
 @Controller('shopify')
 export class ShopifyController {
@@ -35,6 +38,18 @@ export class ShopifyController {
         };
       };
     };
+    return response;
+  }
+
+  @Get('products/:id')
+  async getProductById(@Param('id') id: string) {
+    const query = getProductByHandleQuery(id);
+    const response = await this.shopifyService.getProductById(query, {
+      handle: id,
+    });
+    if (!response) {
+      return { message: 'Product not found' };
+    }
     return response;
   }
 }

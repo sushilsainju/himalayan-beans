@@ -25,3 +25,35 @@ export const getProductsQuery = gql`
   }
 `;
 // export const getProducts = async () => {
+
+export const getProductByHandleQuery = (handle: string) => gql`
+  {
+    productByHandle(handle: "${handle}") {
+      id
+      handle
+      title
+      images(first: 20) {
+        edges {
+          node {
+            id
+            transformedSrc
+            url
+          }
+        }
+      }
+      productType
+      description
+      vendor
+      priceRangeV2 {
+        minVariantPrice {
+          amount
+          currencyCode
+        }
+        maxVariantPrice {
+          amount
+          currencyCode
+        }
+      }
+    }
+  }
+`;
