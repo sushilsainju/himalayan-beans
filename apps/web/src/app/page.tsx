@@ -2,14 +2,29 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, Mountain, Coffee, Award, Leaf } from "lucide-react";
+import {
+  ArrowRight,
+  Mountain,
+  Coffee,
+  Award,
+  Leaf,
+  LucideIcon,
+  ArrowLeftIcon,
+} from "lucide-react";
 import heroImage from "@/assets/nepal-highlands-hero.jpg";
 import Link from "next/link";
 import { useGetProductsQuery } from "@/store/api";
 import { FeaturedCoffee } from "@/components/ui/featuredCoffees";
+import React from "react";
 
 const HomePage = () => {
-  const features = [
+  type Feature = {
+    icon: React.ComponentType<any> | any;
+    title: string;
+    description: string;
+  };
+
+  const features: Feature[] = [
     {
       icon: Mountain,
       title: "Highland Grown",
@@ -45,7 +60,7 @@ const HomePage = () => {
   if (isError) {
     return (
       <div className="flex items-center justify-center min-h-screen text-red-600">
-        Failed to load products.
+        Failed to load productssss.
       </div>
     );
   }
@@ -116,7 +131,10 @@ const HomePage = () => {
               >
                 <CardContent className="pt-8 pb-6">
                   <div className="w-16 h-16 bg-highland-gold/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                    {/* <feature.icon className="h-8 w-8 text-highland-gold" /> */}
+                    {feature.icon &&
+                      React.createElement(feature.icon, {
+                        className: "h-8 w-8 text-highland-gold",
+                      })}
                   </div>
                   <h3 className="text-xl font-semibold text-coffee-dark mb-2">
                     {feature.title}

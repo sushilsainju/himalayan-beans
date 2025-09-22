@@ -24,6 +24,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   // Load cart from localStorage on client side
   useEffect(() => {
     const savedCart = localStorage.getItem("cart");
+    debugger;
     if (savedCart) {
       try {
         setCartItems(JSON.parse(savedCart));
@@ -109,10 +110,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function useCart() {
-  const context = useContext(CartContext);
-  if (context === undefined) {
-    throw new Error("useCart must be used within a CartProvider");
-  }
-  return context;
-}
+// export function useCart() {
+//   const context = useContext(CartContext);
+//   if (context === undefined) {
+//     throw new Error("useCart must be used within a CartProvider");
+//   }
+//   return context;
+// }

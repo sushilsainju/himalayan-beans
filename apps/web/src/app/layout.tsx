@@ -14,13 +14,13 @@ export default function RootLayout({
     <html lang="en">
       <body>
         <Provider store={store}>
-          <CartProvider>
-            <div className="flex flex-col min-h-screen">
-              <Header />
-              <main className="flex-1">{children}</main>
-              {/* <Footer /> */}
-            </div>
-          </CartProvider>
+          {/* <CartProvider> */}
+          <div className="flex flex-col min-h-screen">
+            <Header />
+            <main className="flex-1">{children}</main>
+            {/* <Footer /> */}
+          </div>
+          {/* </CartProvider> */}
         </Provider>
       </body>
     </html>

@@ -12,11 +12,22 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { useCart } from "@/components/cart-provider";
+import { RootState } from "@/store";
+import { useSelector, useDispatch } from "react-redux";
+import {
+  removeFromCart,
+  updateQuantity,
+  clearCart,
+  selectCartSubtotal,
+} from "@/store/cartSlice";
+// import { useCart } from "@/components/cart-provider";
 
 export default function CartPage() {
-  const { cartItems, removeFromCart, updateQuantity, subtotal, clearCart } =
-    useCart();
+  // const { cartItems, removeFromCart, updateQuantity, subtotal, clearCart } = useCart();
+
+  const cartItems = useSelector((state: RootState) => state.cart.items);
+  const subtotal = useSelector(selectCartSubtotal);
+  const dispatch = useDispatch();
 
   if (cartItems.length === 0) {
     return (
@@ -68,9 +79,11 @@ export default function CartPage() {
                         size="icon"
                         className="h-8 w-8"
                         onClick={() =>
-                          updateQuantity(
-                            Number(item.id),
-                            (item.quantity || 1) - 1
+                          dispatch(
+                            updateQuantity({
+                              id: item.id,
+                              quantity: item.quantity - 1,
+                            })
                           )
                         }
                       >
@@ -84,9 +97,11 @@ export default function CartPage() {
                         size="icon"
                         className="h-8 w-8"
                         onClick={() =>
-                          updateQuantity(
-                            Number(item.id),
-                            (item.quantity || 1) + 1
+                          dispatch(
+                            updateQuantity({
+                              id: item.id,
+                              quantity: item.quantity + 1,
+                            })
                           )
                         }
                       >
@@ -96,7 +111,7 @@ export default function CartPage() {
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8 ml-2"
-                        onClick={() => removeFromCart(Number(item.id))}
+                        onClick={() => dispatch(removeFromCart(item.id))}
                       >
                         <Trash className="h-4 w-4" />
                       </Button>
@@ -108,7 +123,7 @@ export default function CartPage() {
           ))}
 
           <div className="flex justify-between items-center">
-            <Button variant="outline" onClick={clearCart}>
+            <Button variant="outline" onClick={() => dispatch(clearCart())}>
               Clear Cart
             </Button>
             <Button asChild variant="outline">

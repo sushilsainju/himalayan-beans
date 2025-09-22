@@ -6,11 +6,15 @@ import { Menu, Search, ShoppingCart, User, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { useCart } from "@/components/cart-provider";
+// import { useCart } from "@/components/cart-provider";
+import { CartIcon } from "./cart";
+import { useSelector } from "react-redux";
+import { RootState } from "@/store";
 
 export function Header() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const { cartItems } = useCart();
+  const cartItems = useSelector((state: RootState) => state.cart.items);
+
   const cartItemCount = cartItems.length;
 
   return (
@@ -107,7 +111,7 @@ export function Header() {
             <span className="sr-only">Account</span>
           </Button>
 
-          <Link href="/cart">
+          {/* <Link href="/cart">
             <Button variant="ghost" size="icon" className="relative">
               <ShoppingCart className="h-5 w-5" />
               {cartItemCount > 0 && (
@@ -117,7 +121,9 @@ export function Header() {
               )}
               <span className="sr-only">Cart</span>
             </Button>
-          </Link>
+          </Link> */}
+          {/* cart with redux */}
+          <CartIcon />
         </div>
       </div>
     </header>
