@@ -2,6 +2,7 @@
 export interface Product {
   id: string;
   name: string;
+  title: string;
   altitude: number;
   scaScore: number;
   processing: string;
@@ -17,4 +18,4 @@ export interface CartItem {
   quantity: number;
 }
 
-export * from "./src/coffee";
+// export * from "./src/coffee";

@@ -8,14 +8,14 @@ export const api = createApi({
   }),
   endpoints: (builder) => ({
     getProducts: builder.query<any[], void>({
-      query: () => "/products",
+      query: () => "/shopify/products",
     }),
     getProductById: builder.query<any, string>({
-      query: (id) => `/products/${id}`,
+      query: (id) => `/shopify/products/${id}`,
     }),
     createProduct: builder.mutation<any, { name: string }>({
       query: (body) => ({
-        url: "/products",
+        url: "/shopify/products",
         method: "POST",
         body,
       }),
