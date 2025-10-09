@@ -1,135 +1,132 @@
-# Turborepo starter
+# Himalayan Beans Monorepo ☕
 
-This Turborepo starter is maintained by the Turborepo core team.
+This is a **Turborepo** monorepo for **Himalayan Beans**, a specialty coffee subscription platform. It contains both the **Next.js web app** and the **NestJS API** backend, along with shared packages.
 
-## Using this example
+---
 
-Run the following command:
-
-```sh
-npx create-turbo@latest
-```
-
-## What's inside?
-
-This Turborepo includes the following packages/apps:
-
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
+## 📂 Project Structure
 
 ```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
+himalayan-beans/
+├── apps/
+│   ├── web/   # Next.js frontend (Tailwind, NextAuth, RTK Query, Stripe checkout)
+│   └── api/   # NestJS backend (TypeORM + PostgreSQL, Swagger API docs)
+├── packages/
+│   └── types/ # Shared TypeScript types (Coffee, FeaturedCoffee, etc.)
+├── turbo.json # Turborepo pipeline config
+├── package.json # Root package.json with workspaces
+└── README.md
 ```
 
-You can build a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
+---
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build --filter=docs
+## 🚀 Apps
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
+### Web (Next.js)
 
-### Develop
+- Tech stack: Next.js 14 (App Router), Tailwind CSS, NextAuth.js, Redux Toolkit Query
+- Features:
+  - Product catalog
+  - Featured products
+  - Shopping cart
+  - Coffee subscriptions
+  - Social login with Google
+  - Stripe checkout
 
-To develop all apps and packages, run the following command:
+### API (NestJS)
 
-```
-cd my-turborepo
+- Tech stack: NestJS, TypeORM, PostgreSQL, Swagger (OpenAPI)
+- Features:
+  - Product CRUD
+  - Authentication endpoints
+  - Orders & Subscriptions
+  - Stripe webhook integration
 
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev
+### Packages
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
-```
+- `types`: Shared TypeScript types across web and api
 
-You can develop a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
+---
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev --filter=web
+## 🛠️ Getting Started
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
+### Prerequisites
 
-### Remote Caching
+- Node.js 20+
+- pnpm (recommended) or npm
+- PostgreSQL running locally or in Docker
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
+### Install dependencies
 
-Turborepo can use a technique known as [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
+From repo root:
 
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo login
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
+```bash
+pnpm install
+# or
+npm install
 ```
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+### Run apps in dev mode
 
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
+From repo root:
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo link
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
+```bash
+pnpm dev
 ```
 
-## Useful Links
+This runs both apps with Turborepo.
 
-Learn more about the power of Turborepo:
+---
 
-- [Tasks](https://turborepo.com/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.com/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.com/docs/reference/configuration)
-- [CLI Usage](https://turborepo.com/docs/reference/command-line-reference)
+## 📦 Build
+
+```bash
+pnpm build
+```
+
+Outputs:
+
+- `apps/web/.next`
+- `apps/api/dist`
+- `packages/types/dist`
+
+---
+
+## 🐳 Docker
+
+Each app has its own Dockerfile. You can also run them together with Docker Compose:
+
+```bash
+docker compose up --build
+```
+
+---
+
+## 🔑 Environment Variables
+
+### Web
+
+- `NEXTAUTH_URL`
+- `NEXTAUTH_SECRET`
+- `GOOGLE_CLIENT_ID`
+- `GOOGLE_CLIENT_SECRET`
+- `STRIPE_PUBLIC_KEY`
+
+### API
+
+- `DATABASE_URL` (Postgres connection)
+- `JWT_SECRET`
+- `STRIPE_SECRET_KEY`
+
+---
+
+## 📖 Documentation
+
+- API docs: `http://localhost:3000/api/docs` (Swagger UI)
+- Web app: `http://localhost:3001`
+
+---
+
+## 🧾 License
+
+MIT

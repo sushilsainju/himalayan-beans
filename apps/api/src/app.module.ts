@@ -4,6 +4,7 @@ import { ConfigModule } from '@nestjs/config';
 import { ProductsModule } from './products/products.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { ShopifyModule } from './shopify/shopify.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { AppService } from './app.service';
       synchronize: true, // ⚠️ dev only (auto create/update schema)
     }),
     ProductsModule,
+    ShopifyModule,
   ],
   controllers: [AppController],
   providers: [AppService],
