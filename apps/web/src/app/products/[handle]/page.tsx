@@ -4,13 +4,16 @@ import { useParams } from "next/navigation";
 import Image from "next/image";
 import { useGetProductsQuery } from "@/store/api";
 import { Button } from "@/components/ui/button";
-import { useCart } from "@/components/cart-provider";
+// import { useCart } from "@/components/cart-provider";
+import { useDispatch } from "react-redux";
+import { addToCart } from "@/store/cartSlice";
 
 export default function ProductPage() {
   const params = useParams<{ handle: string }>();
   const handle = params?.handle;
   const { data: products, isLoading, isError } = useGetProductsQuery();
-  const { addToCart } = useCart();
+  // const { addToCart } = useCart();
+  const dispatch = useDispatch();
 
   if (isLoading) {
     return (
@@ -66,7 +69,7 @@ export default function ProductPage() {
           <div className="flex items-center gap-4">
             <Button
               className="bg-coffee-dark text-white hover:bg-coffee-dark/90"
-              onClick={() => addToCart(product)}
+              onClick={() => dispatch(addToCart(product))}
             >
               Add to Cart
             </Button>

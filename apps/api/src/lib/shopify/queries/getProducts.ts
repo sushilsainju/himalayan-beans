@@ -11,6 +11,14 @@ export const getProductsQuery = gql`
               amount
             }
           }
+          variants(first: 1) {
+            edges {
+              node {
+                id
+              }
+            }
+          }
+          id
           images(first: 1) {
             edges {
               node {
@@ -53,6 +61,21 @@ export const getProductByHandleQuery = (handle: string) => gql`
           amount
           currencyCode
         }
+      }
+    }
+  }
+`;
+
+export const checkOutQuery = gql`
+  mutation CheckoutCreate($lineItems: [CheckoutLineItemInput!]!) {
+    checkoutCreate(input: { lineItems: $lineItems }) {
+      checkout {
+        id
+        webUrl
+      }
+      userErrors {
+        field
+        message
       }
     }
   }

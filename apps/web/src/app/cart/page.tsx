@@ -20,6 +20,7 @@ import {
   clearCart,
   selectCartSubtotal,
 } from "@/store/cartSlice";
+import { useCheckoutMutation } from "@/store/api";
 // import { useCart } from "@/components/cart-provider";
 
 export default function CartPage() {
@@ -28,6 +29,20 @@ export default function CartPage() {
   const cartItems = useSelector((state: RootState) => state.cart.items);
   const subtotal = useSelector(selectCartSubtotal);
   const dispatch = useDispatch();
+  const [checkout, { isLoading }] = useCheckoutMutation();
+
+  const handleCheckout = async () => {
+    if (!cartItems.length) return;
+
+    try {
+      const result = await checkout({ cartItems }).unwrap();
+      if (result.url) {
+        window.location.href = result.url; // redirect to Shopify checkout
+      }
+    } catch (error) {
+      console.error("Checkout failed", error);
+    }
+  };
 
   if (cartItems.length === 0) {
     return (
@@ -157,8 +172,12 @@ export default function CartPage() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button asChild className="w-full">
-                <Link href="/checkout">Proceed to Checkout</Link>
+              <Button
+                className="w-full bg-coffee-light text-coffee-dark hover:bg-coffee-light/90"
+                onClick={handleCheckout}
+                disabled={isLoading}
+              >
+                {isLoading ? "Processing..." : "Proceed to Checkout"}
               </Button>
             </CardFooter>
           </Card>

@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 import { Product } from '@himalayan-brew/types';
+import { checkOutQuery } from 'src/lib/shopify/queries/getProducts';
+import axios from 'axios';
 
 type GraphQLResponse<T> = {
   data: T;
@@ -15,6 +17,27 @@ type ShopifyImages = { edges?: ShopifyImageEdge[] };
 
 type ShopifyPrice = { amount?: string };
 type ShopifyPriceRange = { minVariantPrice?: ShopifyPrice };
+
+type CartCreateResponse = {
+  data?: {
+    cartCreate?: {
+      cart?: {
+        id: string;
+        checkoutUrl: string;
+        lines: {
+          edges: {
+            node: {
+              id: string;
+              quantity: number;
+              merchandise: { id: string; title: string };
+            };
+          }[];
+        };
+      };
+      userErrors?: { field: string[]; message: string }[];
+    };
+  };
+};
 
 type ShopifyProductRaw = {
   id?: string;
@@ -34,18 +57,21 @@ type ShopifyProductRaw = {
   origin?: string;
   tastingNotes?: string[];
   rating?: number;
+  variants?: { edges?: Array<{ node?: { id?: string } }> };
 };
 
 @Injectable()
 export class ShopifyService {
   constructor(private httpService: HttpService) {}
   private storeDomain = process.env.SHOPIFY_STORE_DOMAIN;
-  private storefrontToken = process.env.SHOPIFY_ADMIN_TOKEN;
+  private storefrontToken = process.env.SHOPIFY_STOREFRONT_TOKEN;
   private adminToken = process.env.SHOPIFY_ADMIN_TOKEN;
   private apiVersion = process.env.SHOPIFY_API_VERSION || '2025-07';
 
   private mapToProduct(raw: ShopifyProductRaw): Product {
     // Normalize and default fields
+    const variantId = raw?.variants?.edges?.[0]?.node?.id ?? '';
+
     const id = String(raw?.handle ?? raw?.id ?? '');
 
     const priceAmount = raw?.priceRangeV2?.minVariantPrice?.amount;
@@ -66,6 +92,7 @@ export class ShopifyService {
     // Return object shaped as app's Product/Coffee type
     return {
       id,
+      variantId,
       name: title,
       title,
       description,
@@ -135,5 +162,86 @@ export class ShopifyService {
 
     // Map the raw Shopify product into our app Product shape
     return this.mapToProduct(rawData);
+  }
+
+  private readonly SHOPIFY_STORE = process.env.SHOPIFY_STORE;
+  private readonly ADMIN_API_KEY = process.env.SHOPIFY_ADMIN_API_KEY;
+  private readonly ADMIN_PASSWORD = process.env.SHOPIFY_ADMIN_API_PASSWORD;
+
+  async createCheckout(cartItems: { variantId: string; quantity: number }[]) {
+    // Map cart items to CartLineInput format required by Storefront API
+    const lines = cartItems.map((item) => ({
+      quantity: item.quantity,
+      merchandiseId: item.variantId, // Shopify Product Variant GID
+    }));
+
+    const query = `
+      mutation cartCreate($lines: [CartLineInput!]!) {
+        cartCreate(input: { lines: $lines }) {
+          cart {
+            id
+            checkoutUrl
+            lines(first: 10) {
+              edges {
+                node {
+                  id
+                  quantity
+                  merchandise {
+                    ... on ProductVariant {
+                      id
+                      title
+                    }
+                  }
+                }
+              }
+            }
+          }
+          userErrors {
+            field
+            message
+          }
+        }
+      }
+    `;
+
+    const url = `https://${this.storeDomain}/api/${this.apiVersion}/graphql.json`;
+
+    try {
+      const response = await axios.post<CartCreateResponse>(
+        url,
+        {
+          query,
+          variables: { lines },
+        },
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Shopify-Storefront-Access-Token': this.storefrontToken,
+          },
+        },
+      );
+
+      const cartData = response.data?.data?.cartCreate?.cart;
+      const errors = response.data?.data?.cartCreate?.userErrors;
+
+      if (errors && errors.length > 0) {
+        console.error('Shopify cartCreate errors:', errors);
+        throw new Error(errors.map((e: any) => e.message).join(', '));
+      }
+
+      if (!cartData?.checkoutUrl) {
+        throw new Error('Failed to create Shopify checkout URL');
+      }
+
+      return cartData.checkoutUrl;
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        console.error('Error creating Shopify checkout:', err.message);
+        throw err;
+      } else {
+        console.error('Unknown error creating Shopify checkout:', err);
+        throw new Error('Unknown error creating Shopify checkout');
+      }
+    }
   }
 }

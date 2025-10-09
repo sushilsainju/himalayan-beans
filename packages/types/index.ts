@@ -1,6 +1,7 @@
 // packages/shared/types.ts
 export interface Product {
   id: string;
+  variantId: string;
   name: string;
   title: string;
   altitude: number;

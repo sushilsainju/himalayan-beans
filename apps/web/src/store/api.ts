@@ -1,4 +1,5 @@
 // apps/web/src/store/api.ts
+import { Product } from "@himalayan-brew/types";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 export const api = createApi({
@@ -20,6 +21,13 @@ export const api = createApi({
         body,
       }),
     }),
+    checkout: builder.mutation<{ url: string }, { cartItems: Product[] }>({
+      query: ({ cartItems }) => ({
+        url: "shopify/checkout",
+        method: "POST",
+        body: { cartItems },
+      }),
+    }),
   }),
 });
 
@@ -27,4 +35,5 @@ export const {
   useGetProductByIdQuery,
   useGetProductsQuery,
   useCreateProductMutation,
+  useCheckoutMutation,
 } = api;

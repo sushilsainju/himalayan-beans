@@ -1,9 +1,10 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { ShopifyService } from './shopify.service';
 import {
   getProductByHandleQuery,
   getProductsQuery,
 } from 'src/lib/shopify/queries/getProducts';
+import { Product } from '@himalayan-brew/types';
 
 @Controller('shopify')
 export class ShopifyController {
@@ -51,5 +52,17 @@ export class ShopifyController {
       return { message: 'Product not found' };
     }
     return response;
+  }
+
+  @Post('checkout')
+  async checkout(@Body('cartItems') cartItems: Product[]) {
+    // Map Product[] to only include id and quantity for createCheckout
+    const lineItems = cartItems.map((item) => ({
+      variantId: item.variantId,
+      quantity: item.quantity ?? 1,
+    }));
+
+    const url = await this.shopifyService.createCheckout(lineItems);
+    return { url };
   }
 }
